@@ -20,34 +20,165 @@ const END_POINT = "/trending/movie/week";
 const API_KEY = "345007f9ab440e5b86cef51be6397df1";
 
 
+// const container = document.querySelector(".js-movie-list");
+// const loadBTN = document.querySelector(".js-load-more");
+// let page = 1;
+
+// loadBTN.addEventListener("click", onLoadMore);
+
+
+// async function serviceMovie(page = 1) {
+//     const { data } = await axios(`${BASE_URL}${END_POINT}`, {
+//         params: {
+//             api_key: API_KEY,
+//             page
+//         }
+//     });
+
+//     return data;
+// }
+
+// serviceMovie(page)
+//     .then(data => {
+//         console.log(data)
+//         container.insertAdjacentHTML("beforeend", createMarkup(data.results));
+
+//         if(data.page < data.total_pages) {
+//             loadBTN.classList.replace("load-more-hidden", "load-more");
+
+//         }
+//     })
+//     .catch(error => {        
+//         alert(error.message)
+//     })
+
+
+// function createMarkup(arr) {
+//     return arr.map(({ poster_path, release_date, original_title, vote_average }) => `
+//         <li class="movie-card">
+//             <img src="https://image.tmdb.org/t/p/w300${poster_path}" alt="${original_title}"/>
+//             <div class="movie-info">
+//             <h2>${original_title}</h2>
+//             <p>Release Date: ${release_date}</p>
+//             <p>Vote Average: ${vote_average}</p>
+//             </div>
+//         </li>
+//     `).join("");
+// }
+
+// async function onLoadMore() {
+//     page+=1;
+//     loadBTN.disabled = true;
+
+//     try {
+//         const data = await serviceMovie(page);
+//         console.log(data);
+        
+//         container.insertAdjacentHTML("beforeend", createMarkup(data.results));
+        
+//         if(data.page >= data.total_pages) {
+//             loadBTN.classList.replace("load-more", "load-more-hidden")
+
+//         }
+
+//     } catch(error) {
+//         alert(error.message)
+        
+//     } finally {
+//         loadBTN.disabled = false;
+//     }
+    
+    
+
+// }
+
+
+
+//=======================================================
+
 const container = document.querySelector(".js-movie-list");
-const loadBTN = document.querySelector(".js-load-more");
+const guard = document.querySelector(".js-guard");
+let page = 1;
+
+const options = {
+  root: null,
+  rootMargin: "300px",
+  threshold: 0,
+};
+
+const observer = new IntersectionObserver(handlerPagination, options);
 
 
-async function serviceMovie() {
+
+async function serviceMovie(page = 1) {
     const { data } = await axios(`${BASE_URL}${END_POINT}`, {
         params: {
-            api_key: API_KEY
+            api_key: API_KEY,
+            page
         }
     });
 
     return data;
 }
 
-serviceMovie()
-    .then(data => {
-        console.log(data)
-    })
-    .catch(error => {
-        alert(error.message)
-    })
-
-
 function createMarkup(arr) {
     return arr.map(({ poster_path, release_date, original_title, vote_average }) => `
         <li class="movie-card">
-            <img src="${}" />
-        
+            <img src="https://image.tmdb.org/t/p/w300${poster_path}" alt="${original_title}"/>
+            <div class="movie-info">
+            <h2>${original_title}</h2>
+            <p>Release Date: ${release_date}</p>
+            <p>Vote Average: ${vote_average}</p>
+            </div>
         </li>
-    `)
+    `).join("");
+}
+
+serviceMovie(page)
+    .then(data => {
+        console.log(data);
+        container.insertAdjacentHTML("beforeend", createMarkup(data.results));
+
+
+        if(data.page < data.total_pages) {
+            observer.observe(guard);
+
+        }
+        
+        
+    })
+    .catch(error => {
+        console.log(error)
+        
+    })
+
+function handlerPagination(entries, observer) {
+    entries.forEach(async (entry) => { 
+        if(entry.isIntersecting) {
+            page += 1;
+            
+            try {
+
+
+                const data = await serviceMovie(page);
+                container.insertAdjacentHTML("beforeend", createMarkup(data.results));
+
+                if(data.page >+ data.total_pages) {
+                    // observer.unobserve(guard);
+                    observer.unobserve(entry.target);
+                }
+                
+
+            } catch(error) {
+                console.log(error)
+                
+            }
+            
+        }
+
+
+    })
+    
+    
+
 }
