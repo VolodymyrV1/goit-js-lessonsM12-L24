@@ -1,11 +1,11 @@
 {
-  "name": "vanilla-app-template",
+  "name": "my_lesson_24",
   "private": true,
   "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build --base=/goit-js-lessonsM12-L23/",
+    "build": "vite build --base=/goit-js-lessonsM12-L24/",
     "preview": "vite preview"
   },
   "devDependencies": {
